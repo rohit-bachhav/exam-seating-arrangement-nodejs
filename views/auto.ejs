@@ -1,0 +1,132 @@
+<html>
+<head>
+  <title>auto</title>
+  <script
+  src="jq.js"></script>
+  <style>
+  <style>
+      body{
+              background-color:#808080;
+              font-family:Arial;
+          }
+      #header{
+              margin:7 5 7 5;
+              padding:30;
+              color:#808080;
+              background-color:#2e2c2c;
+              text-align:center;
+              opacity:0;
+              animation-name:header;
+              animation-duration:500ms;
+              animation-fill-mode:forwards;
+          }
+      @keyframes header {
+              0% {opacity:0;}
+              100% {opacity:1;}
+          }
+      #form{
+              text-align:center;
+              color:darkblue;
+          }
+      #login_body {
+              margin: 10% 30% 10% 30%;
+              padding: 50 0 40 0;
+              overflow: hidden;
+              background-color: #3d3939 ;
+              animation-name: login_body;
+              animation-duration: 1s;
+              animation-fill-mode: forwards;
+              animation-delay:500ms;
+              transition-property: Background, border-radius;
+              transition-duration: 1s;
+              opacity:0;
+          }
+      @keyframes login_body {
+          0% {
+              opacity: 0;
+          }
+
+          100% {
+              opacity: 1;
+          }
+      }
+      #login_body:hover {
+              background-color: #6f6f6f;
+              border-radius:50%;
+          }
+      #input_log input {
+              text-align: center;
+              background-color: #2e2c2c;
+              color: #5f5f5f;
+              margin: 5 0 5 0;
+              width: 250;
+              height: 50;
+              font-size: 22;
+              border: none;
+              transition-property: Background, width;
+              transition-duration: 300ms, 400ms;
+          }
+      #input_log input:hover {
+              background-color: #d1d1d1;
+          }
+      #input_log input:focus {
+              background-color: #d1d1d1;
+              width:60%;
+          }
+      #login_body select {
+              background-color: #2e2c2c;
+              color: #5f5f5f;
+              margin: 5 0 5 0;
+              width: 250;
+              height: 50;
+              font-size: 22;
+              border: none;
+              transition-property: Background, width;
+              transition-duration: 300ms, 400ms;
+          }
+      #login_body select:hover {
+              background-color: #d1d1d1;
+          }
+      #login_body select:focus {
+              background-color: #d1d1d1;
+          }
+      #login_button {
+              background-color: #666;
+              margin-top: 50;
+              color: #adadad;
+              width: 150;
+              height: 45;
+              transition-property: Background;
+              transition-duration: 500ms;
+              border: none;
+          }
+      #login_button:hover{
+              background-color:#fff;
+          }
+  </style>
+  <script>
+      function auto(){
+        alert("clickedeeeeee");
+        document.getElementById('login_body').style.display = "none";
+      }
+  </script>
+</head>
+<body>
+  <div id="container">
+      <div id="header">
+              <h1>Seating Arrangement</h1>
+      </div>
+      <div id="form">
+           <form>
+               <div id="login_body">
+                 <div id="input_log">
+                 <input id="room_name" type="text" name = "room_nm" placeholder="Enter room prefix" autocomplete="off"/>
+                 </div>
+               </div>
+           </form>
+
+           <input id="page_button" type="button" value="Add class to room" onclick="auto()">
+       </div>
+   </div>
+</body>
+</html>

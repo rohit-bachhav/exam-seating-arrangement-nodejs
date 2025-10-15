@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seating Arrangement</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/jquery.min.js"></script>
+  </head>
+  <body>
+    <div id="container">
+      <header id="header">
+        <h1>Admin Dashboard</h1>
+        <nav>
+          <a href="/home">Manage Classes</a>
+          <a href="/rooms">Manage Rooms</a>
+          <a href="/arrangement" class="active">View Arrangement</a>
+          <a href="/logout">Logout</a>
+        </nav>
+      </header>
+
+      <main id="login_body">
+        <div id="arrangement-selector">
+          <h2>View Seating Arrangement for a Room</h2>
+          <!-- The onchange attribute has been removed. The event is now handled by the script below. -->
+          <select id="room_select_final">
+            <option disabled selected>-- Select a Room --</option>
+            <% rooms.forEach(function(room) { %>
+            <option value="<%= room.room_id %>"><%= room.room_name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div id="printable-area">
+          <h2 id="room_title"></h2>
+          <div id="arrangement_result"></div>
+        </div>
+        <button id="print_button" onclick="window.print()">Print Arrangement</button>
+      </main>
+    </div>
+
+    <script>
+      // Wrap all jQuery logic in a document ready handler.
+      // This ensures the DOM is fully loaded and jQuery is available before the script runs.
+      $(document).ready(function () {
+        // Define the function that fetches and displays the arrangement.
+        function viewArrangement() {
+          const roomId = $('#room_select_final').val();
+          // Ensure a room is selected before proceeding
+          if (!roomId) return;
+
+          const roomName = $('#room_select_final option:selected').text();
+          $('#room_title').text(`Seating Plan for: ${roomName}`);
+
+          // Use jQuery's AJAX function to get data from the server.
+          $.get(`/api/arrangement/${roomId}`, function (data) {
+            let grid = '';
+            if (data.arrangement && data.arrangement.length > 0) {
+              const { arrangement, layout } = data;
+              let seatIndex = 0;
+              for (let r = 0; r < layout.rows; r++) {
+                grid += '<div class="grid-row">';
+                for (let b = 0; b < layout.benches; b++) {
+                  const seat = arrangement[seatIndex];
+                  if (seat) {
+                    grid += `<div class="seat-box"><strong>${seat.class_name}</strong><br>R.No: ${seat.roll_number}</div>`;
+                  } else {
+                    grid += `<div class="seat-box empty">Empty</div>`;
+                  }
+                  seatIndex++;
+                }
+                grid += '</div>';
+              }
+            } else {
+              grid = '<p>No arrangement has been generated for this room yet.</p>';
+            }
+            $('#arrangement_result').html(grid);
+          });
+        }
+
+        // Attach the event listener to the select dropdown using jQuery.
+        // This is a more robust method than using the inline 'onchange' attribute.
+        $('#room_select_final').on('change', viewArrangement);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,370 @@
+<html>
+<head>
+  <script
+  src="jq.js"></script>
+  <style>
+      body{
+          background-color:#808080;
+          font-family:Arial;
+      }
+      #header{
+          margin:7 5 7 5;
+          padding:30;
+          color:#808080;
+          background-color:#2e2c2c;
+          text-align:center;
+          opacity:0;
+          animation-name:header;
+          animation-duration:500ms;
+          animation-fill-mode:forwards;
+      }
+      @keyframes header {
+          0% {opacity:0;}
+          100% {opacity:1;}
+      }
+      #form{
+          text-align:center;
+          color:darkblue;
+      }
+      #login_body {
+          margin: 10% 30% 2% 30%;
+          padding: 50 0 20 0;
+          overflow: hidden;
+          background-color: #6f6f6f ;
+          animation-name: login_body;
+          animation-duration: 1s;
+          animation-fill-mode: forwards;
+          animation-delay:500ms;
+          transition-duration: 1s;
+          opacity:0;
+      }
+      @keyframes login_body {
+          0% {
+              opacity: 0;
+          }
+
+          100% {
+              opacity: 1;
+          }
+      }
+
+      #input_log2{
+        margin: 3px 10px;
+        padding: 10 10;
+        background-color: #4f4f4f;
+        align-items: center;
+      }
+
+      #input_log2 select {
+          background-color: #2e2c2c;
+          color: #5f5f5f;
+          margin: 5 0 5 0;
+          width: 250;
+          height: 50;
+          font-size: 22;
+          border: none;
+          transition-property: Background, width;
+          transition-duration: 300ms, 400ms;
+      }
+          #input_log2 select:hover {
+              background-color: #d1d1d1;
+          }
+          #input_log2 select:focus {
+              background-color: #d1d1d1;
+          }
+          #input_log option{
+                text-align: center;
+          }
+          #input_log input {
+              text-align: center;
+              background-color: #2e2c2c;
+              color: #5f5f5f;
+              margin: 5 0 5 0;
+              width: 250;
+              height: 50;
+              font-size: 22;
+              border: none;
+              transition-property: Background, width;
+              transition-duration: 300ms, 400ms;
+          }
+              #input_log input:hover {
+                  background-color: #d1d1d1;
+              }
+              #input_log input:focus {
+                  background-color: #d1d1d1;
+                  width:60%;
+              }
+
+
+          #page_button {
+              background-color: #666;
+              margin-top: 5;
+              color: #adadad;
+              width: 150;
+              height: 45;
+              transition-property: Background;
+              transition-duration: 500ms;
+              border: none;
+          }
+      #page_button:hover{
+          background-color:#fff;
+      }
+      #result{
+          color: white;
+      }
+      #result_body{
+          display: flex;
+          justify-content: center;
+          margin-bottom: 30;
+      }
+      table {
+          width: 50%;
+      }
+      #classes th, td {
+          border-bottom: 1px solid black;
+          text-align: center;
+          padding:10 10;
+      }
+      #rooms select {
+          background-color: light grey;
+          color: #5f5f5f;
+          margin: 5 0 5 0;
+          width: 250;
+          height: 50;
+          font-size: 22;
+          border: none;
+          transition-property: Background, width;
+          transition-duration: 300ms, 400ms;
+      }
+      #rooms select:hover {
+          background-color: #d1d1d1;
+      }
+      #rooms select:focus {
+          background-color: #d1d1d1;
+      }
+      #rooms option{
+            text-align: center;
+      }
+      #class_select label{
+            color: white;
+            margin: 5 10;
+      }
+      #class_select input{
+            margin: 5 5;
+            height: 25;
+            width: 25;
+      }
+  </style>
+  <script type="text/javascript">
+
+  function create_room(){
+      var rw=document.getElementById('room_row').value;
+      var str=document.getElementById('room_strength').value;
+      var room_name=document.getElementById('room_name').value;
+      if(room_name){
+        if(rw){
+          if(str){
+            $.post("/room_detail_submit",{rw,str,room_name},function(data, status){
+              document.getElementById('result').innerHTML=data;
+            });
+          }else{
+            document.getElementById('room_strength').focus();
+          }
+        }else{
+          document.getElementById('room_row').focus();
+        }
+      }else{
+        document.getElementById('room_name').focus();
+
+    }
+  }
+
+  function load(){
+    room_load();
+  }
+
+  function room_load(){
+    $.post("/request_room",function(data, status){
+      var res = JSON.parse(data);
+      var room_details ="<select id='room_details_id' name='room_details_name' onchange='room_change()'>"
+      res.forEach(function(o){
+      room_details += "<option onclick='room_change()' value="+ o.room_name +">" + o.room_name %>+"</option>";
+      });
+
+      document.getElementById('rooms').innerHTML=room_details;
+
+      });
+  }
+
+  function room_change(){
+      var x=document.getElementById("room_details_id").value;
+      document.getElementById("room_name").value=x;
+      room_classes();
+  }
+
+  function room_classes(){
+        var table='';
+          var room_name_clss=document.getElementById('room_name').value;
+    $.post("/request_room_class",{room_name_clss},function(data, status){
+      var res = JSON.parse(data);
+      if(data){
+            table+='<thead>'+'<tr>'+'<td>'+room_name_clss+'</thead>'+'</tr>'+'</td>';
+            res.forEach(function(o){
+            table+='<tr>';
+            table+='<td>' + o.room_classes + '</td>';
+            table+='</tr>';
+
+            });
+            document.getElementById('classes').innerHTML='<table>' + table + '</table>';
+          }else{
+          }
+
+    });
+  }
+
+  function add_class(){
+      var added_class=document.getElementById('selc').value;
+      var room_name=document.getElementById('room_name').value;
+      if(room_name){
+      $.post("/room_class_add",{added_class,room_name},function(data, status){
+            room_load();
+      document.getElementById('result').innerHTML=data;
+      if(data != "Room Not Exist"){
+      room_classes();
+    }
+            });
+    }else{
+      document.getElementById('room_name').focus();
+    }
+  }
+
+  function delete_room(){
+      var room_name=document.getElementById('room_name').value;
+      $.post("/room_delete",{room_name},function(data, status){
+            room_load();
+        document.getElementById('result').innerHTML=data;
+      });
+  }
+
+  function remove_room_details(){
+      var room_name=document.getElementById('room_name').value;
+      $.post("/remove_room_details",{room_name},function(data, status){
+        document.getElementById('result').innerHTML=data;
+      });
+  }
+
+  function final_room(){
+      var room_name=document.getElementById('room_name').value;
+      $.post("/final_room",{room_name},function(data, status){
+        document.getElementById('result').innerHTML=data;
+      });
+  }
+
+
+    function plusi(a,b){
+      var val;
+      var valend;
+
+      if(b==0){
+        val = document.getElementById("start").innerHTML;
+        valend = parseInt(document.getElementById("end").innerHTML);
+      }else{
+        val = document.getElementById("end").innerHTML;
+        valend = a;
+      }
+
+      if(val<a && val < valend){
+        if(b==0){
+          document.getElementById("start").innerHTML = parseInt(val) + 1;
+        }else{
+          document.getElementById("end").innerHTML = parseInt(val) + 1;
+        }
+      }else{
+        console.log("value cannot exceed");
+      }
+    }
+
+    function minusi(a,b){
+            var val;
+            var valstart;
+            if(b==0){
+              val = document.getElementById("start").innerHTML;
+              valstart = a;
+            }else{
+              valstart = parseInt(document.getElementById("start").innerHTML);
+              val = document.getElementById("end").innerHTML;
+            }
+            val=parseInt(val);
+            if(val>a && val > valstart){
+              if(b==0){
+                document.getElementById("start").innerHTML = parseInt(val) - 1;
+              }else{
+                document.getElementById("end").innerHTML = parseInt(val) - 1;
+              }
+            }else{
+              console.log("value cannot decrease");
+            }
+    }
+
+
+  function class_range(){
+      var class_name = document.getElementById("selc").value;
+      var adata='';
+      var d;
+      $.post("/class_range",{class_name},function(data,status){
+        d = JSON.parse(data);
+        adata+="<label>Start</label>";
+        adata+="<input type='button' name='minus' value='-' onclick='minusi("+parseInt(d[0].start_rno)+",0)'/>";
+        adata+="<label id='start'>"+d[0].start_rno+"</label>";
+        adata+="<input type='button' name='plus' value='+' onclick='plusi("+parseInt(d[0].end_rno)+",0)'/>";
+        adata+="<br>";
+        adata+="<label>End</label>";
+        adata+="<input id='end_minus' type='button' name='minus' value='-' onclick='minusi("+parseInt(d[0].start_rno)+",1)'/>";
+        adata+="<label id='end'>"+d[0].end_rno+"</label>";
+        adata+="<input id='end_plus' type='button' name='plus' value='+' onclick='plusi("+parseInt(d[0].end_rno)+",1)'/>";
+        document.getElementById("class_select").innerHTML=adata;
+      });
+  }
+
+</script>
+</head>
+<body onload="load()">
+      <div id="container">
+        <div id="header">
+              <h1>Seating Arrangement</h1>
+        </div>
+        <div id="form">
+          <form>
+            <div id="login_body">
+              <div id="input_log">
+                  <input id="room_name" type="text" name = "room_nm" placeholder="Enter room " autocomplete="off"/>
+                  <div id="rooms"></div>
+                  <input id="room_row" type="text" name = "room_rw" placeholder="Enter rows" autocomplete="off"/>
+                  <input id="room_strength" type="text" name = "room_st" placeholder="Enter no. of benches" autocomplete="off"/>
+              </div>
+              <input id="page_button" type="button" value="create room" onclick="create_room()">
+              <input id="page_button" type="button" value="delete room" onclick="delete_room()">
+                <div id='result'></div>
+              <div id='input_log2'>
+              <select onchange="class_range()" id="selc" name="selcd" >
+              <% data.forEach(function (o) { %>
+              <option value=<%= o.clas %>><%= o.clas %></option>
+              <% }) %>
+              </select>
+              <div id="class_select"></div>
+              <br>
+              <input id="page_button" type="button" value="Add class to room" onclick="add_class()">
+            </div>
+          </div>
+          <div id="result_body">
+            <div id='classes'></div>
+          </div>
+          <input id="page_button" type="submit" value="Refresh" formaction="/final" formmethod="post">
+          <input id="page_button" type="button" value="Delete Room Details" onclick="remove_room_details()">
+          <input id="page_button" type="button" value="Submit Room Details" onclick="final_room()">
+          <input id="page_button" type="submit" value="Display Room Details" formaction="/final_room_display" formmethod="post">
+          </form>
+        </div>
+      </div>
+</body>
+</html>

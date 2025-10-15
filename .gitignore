@@ -1,0 +1,18 @@
+# Node
+node_modules/
+npm-debug.log
+
+# Environment
+.env
+
+# VS Code / Visual Studio
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS files
+.DS_Store
+Thumbs.db

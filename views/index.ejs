@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div id="container">
+      <header id="header">
+        <h1>Seating Arrangement System</h1>
+      </header>
+      <main id="form">
+        <form action="/login" method="post">
+          <div id="login_body">
+            <h2>Admin Login</h2>
+            <div id="input_log">
+              <!-- Corrected input names to match control.js -->
+              <input
+                type="text"
+                name="username"
+                placeholder="Username"
+                required
+                autocomplete="off"
+              />
+              <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+                autocomplete="off"
+              />
+            </div>
+            <button id="login_button" type="submit">Login</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </body>
+</html>

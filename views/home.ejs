@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home - Class Management</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/jquery.min.js"></script>
+  </head>
+  <body onload="loadClasses()">
+    <div id="container">
+      <header id="header">
+        <h1>Admin Dashboard</h1>
+        <nav>
+          <a href="/home" class="active">Manage Classes</a>
+          <a href="/rooms">Manage Rooms</a>
+          <a href="/arrangement">View Arrangement</a>
+          <a href="/logout">Logout</a>
+        </nav>
+      </header>
+
+      <main id="login_body">
+        <div id="class-management">
+          <h2>Add a New Class</h2>
+          <form id="addClassForm">
+            <div id="entry">
+              <input
+                id="class_name_input"
+                type="text"
+                placeholder="Enter Class Name (e.g., Computer Science)"
+                required
+              />
+              <input
+                id="class_strength_input"
+                type="number"
+                placeholder="Total Students"
+                required
+              />
+            </div>
+            <button id="room_button" type="submit">Add Class</button>
+          </form>
+          <div id="status-message" class="status"></div>
+        </div>
+
+        <div id="class-list">
+          <h2>Existing Classes</h2>
+          <div id="result_body">
+            <table id="result"></table>
+          </div>
+        </div>
+
+        <div id="reset-section">
+          <form
+            action="/reset"
+            method="post"
+            onsubmit="return confirm('Are you sure you want to reset all application data? This cannot be undone.');"
+          >
+            <button type="submit" class="danger-button">Reset All Data</button>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      function loadClasses() {
+        $.get('/classes', function (classes) {
+          let table = '<thead><tr><th>Class Name</th><th>Strength</th></tr></thead><tbody>';
+          if (classes.length > 0) {
+            classes.forEach(function (c) {
+              table += `<tr><td>${c.class_name}</td><td>${c.strength}</td></tr>`;
+            });
+          } else {
+            table += '<tr><td colspan="2">No classes found. Please add one.</td></tr>';
+          }
+          table += '</tbody>';
+          $('#result').html(table);
+        });
+      }
+
+      $('#addClassForm').on('submit', function (e) {
+        e.preventDefault();
+        const className = $('#class_name_input').val();
+        const strength = $('#class_strength_input').val();
+
+        $.post('/class/add', { class_name: className, strength: strength }, function (response) {
+          $('#status-message').text(response.message).fadeIn().delay(3000).fadeOut();
+          $('#class_name_input').val('');
+          $('#class_strength_input').val('');
+          loadClasses(); // Refresh the list
+        }).fail(function (xhr) {
+          $('#status-message')
+            .text(xhr.responseJSON.message || 'An error occurred.')
+            .addClass('error')
+            .fadeIn()
+            .delay(3000)
+            .fadeOut();
+        });
+      });
+    </script>
+  </body>
+</html>

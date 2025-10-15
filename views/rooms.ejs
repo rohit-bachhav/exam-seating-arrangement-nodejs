@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room Management</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/jquery.min.js"></script>
+  </head>
+  <body onload="loadRooms()">
+    <div id="container">
+      <header id="header">
+        <h1>Admin Dashboard</h1>
+        <nav>
+          <a href="/home">Manage Classes</a>
+          <a href="/rooms" class="active">Manage Rooms</a>
+          <a href="/arrangement">View Arrangement</a>
+          <a href="/logout">Logout</a>
+        </nav>
+      </header>
+
+      <main id="login_body">
+        <div class="content-split">
+          <!-- Left Side: Add Room -->
+          <div id="room-management">
+            <h2>Add a New Room</h2>
+            <form id="addRoomForm">
+              <div class="entry">
+                <input
+                  id="room_name_input"
+                  type="text"
+                  placeholder="Room Name (e.g., Hall-101)"
+                  required
+                />
+                <input id="rows_input" type="number" placeholder="Number of Rows" required />
+                <input id="benches_input" type="number" placeholder="Benches per Row" required />
+              </div>
+              <button id="room_button" type="submit">Create Room</button>
+            </form>
+            <div id="status-message" class="status"></div>
+          </div>
+
+          <!-- Right Side: Assign Class -->
+          <div id="class-assignment">
+            <h2>Assign Class to Room</h2>
+            <form id="assignClassForm">
+              <div class="entry">
+                <select id="room_select"></select>
+                <select id="class_select"></select>
+              </div>
+              <button id="room_button" type="submit">Assign Class</button>
+            </form>
+            <div id="assign-status" class="status"></div>
+          </div>
+        </div>
+
+        <div id="room-list">
+          <h2>Existing Rooms</h2>
+          <div id="result_body">
+            <table id="result"></table>
+          </div>
+        </div>
+        <div id="generate-section">
+          <form action="/generate_arrangement" method="post">
+            <button type="submit" class="action-button">Generate Seating Arrangement</button>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const availableClasses = <%- JSON.stringify(classes) %>;
+
+      function loadRooms() {
+          $.get("/api/rooms", function(rooms) {
+              let table = '<thead><tr><th>Room Name</th><th>Layout (RxB)</th><th>Capacity</th><th>Assigned Classes</th></tr></thead><tbody>';
+              let roomOptions = '<option disabled selected>Select a Room</option>';
+              if (rooms.length > 0) {
+                  rooms.forEach(function(r) {
+                      table += `<tr><td>${r.room_name}</td><td>${r.rows}x${r.benches_per_row}</td><td>${r.capacity}</td><td>${r.assigned_classes || 'None'}</td></tr>`;
+                      roomOptions += `<option value="${r.room_id}">${r.room_name}</option>`;
+                  });
+              } else {
+                  table += '<tr><td colspan="4">No rooms found. Please create one.</td></tr>';
+              }
+              table += '</tbody>';
+              $('#result').html(table);
+              $('#room_select').html(roomOptions);
+          });
+
+          let classOptions = '<option disabled selected>Select a Class</option>';
+          availableClasses.forEach(c => {
+              classOptions += `<option value="${c.class_id}">${c.class_name}</option>`;
+          });
+          $('#class_select').html(classOptions);
+      }
+
+      $('#addRoomForm').on('submit', function(e) {
+          e.preventDefault();
+          const roomData = {
+              room_name: $('#room_name_input').val(),
+              rows: $('#rows_input').val(),
+              benches_per_row: $('#benches_input').val()
+          };
+          $.post("/room/add", roomData, function(res) {
+              $('#status-message').text(res.message).fadeIn().delay(3000).fadeOut();
+              $('#addRoomForm')[0].reset();
+              loadRooms();
+          }).fail(err => $('#status-message').text(err.responseJSON.message).addClass('error').fadeIn().delay(3000).fadeOut());
+      });
+
+       $('#assignClassForm').on('submit', function(e) {
+          e.preventDefault();
+          const assignmentData = {
+              room_id: $('#room_select').val(),
+              class_id: $('#class_select').val()
+          };
+           $.post("/room/assign_class", assignmentData, function(res) {
+              $('#assign-status').text(res.message).fadeIn().delay(3000).fadeOut();
+              loadRooms();
+          }).fail(err => $('#assign-status').text(err.responseJSON.message).addClass('error').fadeIn().delay(3000).fadeOut());
+      });
+    </script>
+  </body>
+</html>
